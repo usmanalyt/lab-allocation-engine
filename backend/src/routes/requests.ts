@@ -98,7 +98,7 @@ router.post('/', requireAuth, async (req: AuthRequest, res: Response): Promise<a
     });
 
     if (admins.length > 0) {
-      const adminNotifications = admins.map(admin => ({
+      const adminNotifications = admins.map((admin: any) => ({
         tenant_id,
         user_id: admin.id,
         title: 'New Booking Request',

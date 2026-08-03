@@ -46,7 +46,7 @@ router.post('/', requireAuth, requireStaff, async (req: AuthRequest, res: Respon
     });
     return res.status(201).json(asset);
   } catch (error) {
-    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid payload', details: error.errors });
+    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid payload', details: (error as any).errors });
     return res.status(500).json({ error: 'Failed to create asset' });
   }
 });

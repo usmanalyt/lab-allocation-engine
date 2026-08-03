@@ -65,7 +65,7 @@ router.delete('/:id', requireAuth, async (req: AuthRequest, res: Response) => {
 
   const booking = await prisma.booking.findUnique({ where: { id: id.data } });
   if (!booking) return res.status(404).json({ error: 'Not found', message: 'This reservation no longer exists.' });
-  if (booking.user_id !== req.user!.userId && !req.user!.isAdmin) {
+  if (booking.user_id !== req.user!.userId && req.user!.role !== 'SUPER_ADMIN' && req.user!.role !== 'STAFF') {
     return res.status(403).json({ error: 'Forbidden', message: 'You can only cancel your own reservations.' });
   }
 

@@ -24,7 +24,7 @@ export function startCronJobs() {
         
         await prisma.request.updateMany({
           where: {
-            id: { in: overdueRequests.map(r => r.id) }
+            id: { in: overdueRequests.map((r: any) => r.id) }
           },
           data: {
             status: RequestStatus.OVERDUE
