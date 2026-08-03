@@ -57,11 +57,11 @@ router.put('/:id', requireAuth, requireStaff, async (req: AuthRequest, res: Resp
     const data = AssetSchema.partial().parse(req.body);
     const tenant_id = req.user!.tenantId;
 
-    const existing = await prisma.asset.findFirst({ where: { id: req.params.id, tenant_id } });
+    const existing = await prisma.asset.findFirst({ where: { id: req.params.id as string, tenant_id } });
     if (!existing) return res.status(404).json({ error: 'Asset not found in your tenant.' });
 
     const asset = await prisma.asset.update({
-      where: { id: req.params.id },
+      where: { id: req.params.id as string },
       data,
     });
     return res.json(asset);
@@ -74,10 +74,10 @@ router.put('/:id', requireAuth, requireStaff, async (req: AuthRequest, res: Resp
 router.delete('/:id', requireAuth, requireStaff, async (req: AuthRequest, res: Response): Promise<any> => {
   try {
     const tenant_id = req.user!.tenantId;
-    const existing = await prisma.asset.findFirst({ where: { id: req.params.id, tenant_id } });
+    const existing = await prisma.asset.findFirst({ where: { id: req.params.id as string, tenant_id } });
     if (!existing) return res.status(404).json({ error: 'Asset not found in your tenant.' });
 
-    await prisma.asset.delete({ where: { id: req.params.id } });
+    await prisma.asset.delete({ where: { id: req.params.id as string } });
     return res.json({ success: true });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to delete asset' });
