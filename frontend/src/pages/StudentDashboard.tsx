@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../utils/api';
-import { Server, Users, Loader2, CalendarClock, Projector, Cpu, Wrench, Plug, Sparkles, Box, Calendar, Plus, Image as ImageIcon, CheckCircle } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../components/ui/Card';
+import { Server, Loader2, Projector, Cpu, Wrench, Plug, Sparkles, Box, Plus, Image as ImageIcon, CheckCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Input } from '../components/ui/Input';

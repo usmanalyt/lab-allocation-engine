@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../utils/api';
-import { Loader2, CalendarDays, Clock, Box, Tag, ArrowRight, ArrowUpRight, Sparkles, CheckCircle2, PackageCheck, XCircle } from 'lucide-react';
+import { Loader2, CalendarDays, Clock, Box, Tag, ArrowRight, ArrowUpRight, CheckCircle2, PackageCheck, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Card, CardContent } from '../components/ui/Card';
 import { motion, AnimatePresence } from 'framer-motion';

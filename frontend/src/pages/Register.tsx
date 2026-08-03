@@ -25,7 +25,7 @@ export function Register() {
     setLoading(true);
     try {
       const res = await api.post('/api/auth/register', { universityId, name, email, password, role });
-      login(res.data.token, res.data.userId, res.data.universityId, res.data.role, res.data.isStaff);
+      login(res.data.token, res.data.userId, res.data.name, res.data.universityId, res.data.role, res.data.isStaff);
       navigate('/');
     } catch (err: any) {
       setError(err.response?.data?.message || err.response?.data?.error || 'Registration failed.');
