@@ -1,9 +1,12 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { Login } from './pages/Login';
-import { Register } from './pages/Register';
+import { AdminLogin } from './pages/AdminLogin';
+import { Signup } from './pages/Signup';
 import { StudentDashboard } from './pages/StudentDashboard';
+import { StaffDashboard } from './pages/StaffDashboard';
 import { MySessions } from './pages/MySessions';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { Loader2 } from 'lucide-react';
@@ -13,7 +16,7 @@ function AppRoutes() {
 
   if (!isInitialized) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#0a0a0a] transition-colors duration-300">
         <Loader2 className="animate-spin text-brand-600" size={32} />
       </div>
     );
@@ -22,11 +25,17 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={token ? <Navigate to="/" replace /> : <Login />} />
-      <Route path="/register" element={token ? <Navigate to="/" replace /> : <Register />} />
+      <Route path="/admin-login" element={token ? <Navigate to="/" replace /> : <AdminLogin />} />
+      <Route path="/signup" element={token ? <Navigate to="/" replace /> : <Signup />} />
+      <Route path="/register" element={<Navigate to="/signup" replace />} />
       
       <Route element={<ProtectedRoute />}>
         <Route path="/" element={<StudentDashboard />} />
         <Route path="/sessions" element={<MySessions />} />
+      </Route>
+
+      <Route element={<ProtectedRoute requireStaff />}>
+        <Route path="/staff" element={<StaffDashboard />} />
       </Route>
 
       <Route element={<ProtectedRoute requireAdmin />}>
@@ -40,10 +49,12 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <AppRoutes />
-      </Router>
-    </AuthProvider>
+    <ThemeProvider defaultTheme="system" storageKey="lab-provedio-theme">
+      <AuthProvider>
+        <Router>
+          <AppRoutes />
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

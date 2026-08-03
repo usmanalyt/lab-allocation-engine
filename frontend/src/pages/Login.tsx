@@ -1,105 +1,54 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Mail, Key, Shield, AlertTriangle } from 'lucide-react';
-import api from '../utils/api';
-import { Button } from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/Card';
-import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { SplashScreen } from '../components/ui/SplashScreen';
+import { LoginForm } from '../components/auth/LoginForm';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 export function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const [showSplash, setShowSplash] = useState(true);
   const navigate = useNavigate();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const res = await api.post('/api/auth/login', { email, password });
-      login(res.data.token, res.data.userId, res.data.isAdmin);
-      navigate('/');
-    } catch (err: any) {
-      setError(err.response?.data?.message || err.response?.data?.error || 'Authentication failed.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 relative overflow-hidden">
-      {/* Decorative background blur */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-400/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-400/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] overflow-hidden font-sans p-6 sm:p-12 transition-colors duration-300">
+      
+      <img 
+        src="/login-bg.png" 
+        alt="Lab Provedio Platform" 
+        className="absolute inset-0 w-full h-full object-cover opacity-20 dark:opacity-80 mix-blend-multiply dark:mix-blend-normal transition-opacity duration-300" 
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-50/40 to-slate-50 dark:from-[#0a0a0a]/40 dark:to-[#0a0a0a] pointer-events-none transition-colors duration-300" />
+      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-orange-500/10 via-transparent to-transparent pointer-events-none" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md relative z-10"
+      <button
+        type="button"
+        onClick={() => navigate('/admin-login')}
+        className="absolute top-6 right-6 md:top-8 md:right-8 z-40 flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors backdrop-blur-md border border-slate-300 dark:border-white/10 group"
       >
-        <Card className="shadow-2xl border-white/40">
-          <CardHeader className="space-y-3 pb-6 pt-8 items-center text-center">
-            <div className="bg-brand-100 text-brand-600 p-3 rounded-2xl mb-2">
-              <Shield size={32} />
-            </div>
-            <CardTitle className="text-3xl font-bold tracking-tight">Lab Slot Engine</CardTitle>
-            <CardDescription className="text-base">Enter your credentials to access the grid.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {error && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="bg-rose-50 text-rose-700 p-4 rounded-xl text-sm font-medium mb-6 flex items-start gap-3 border border-rose-100"
-              >
-                <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-                <p>{error}</p>
-              </motion.div>
-            )}
-            <form onSubmit={handleLogin} className="space-y-5">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Email Address</label>
-                <Input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  icon={<Mail size={18} />}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Password</label>
-                <Input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  icon={<Key size={18} />}
-                />
-              </div>
-              <Button type="submit" className="w-full h-12 text-base mt-2" isLoading={loading}>
-                Initialize Session
-              </Button>
-            </form>
-          </CardContent>
-          <CardFooter className="flex justify-center pb-8 pt-2">
-            <p className="text-sm text-slate-500">
-              Need access?{' '}
-              <Link to="/register" className="font-semibold text-brand-600 hover:text-brand-700 hover:underline transition-all">
-                Request an account
-              </Link>
-            </p>
-          </CardFooter>
-        </Card>
-      </motion.div>
+        <BrandLogo className="w-4 h-4" animated={false} />
+        Admin Portal
+      </button>
+
+      <div className="w-full flex-1 flex items-center justify-center relative z-10 min-h-[480px]">
+        {showSplash ? (
+          <SplashScreen onComplete={() => setShowSplash(false)} />
+        ) : (
+          <LoginForm />
+        )}
+      </div>
+
+      {!showSplash && (
+        <div className="w-full flex flex-col items-center justify-center gap-3 z-20 mt-auto">
+          <p className="text-[12px] text-slate-500 text-center transition-colors">
+            Having trouble logging in? <a href="mailto:support@labprovedio.edu" className="font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:underline transition-colors">Contact Lab Admin</a>
+          </p>
+          <div className="flex items-center gap-4 text-[11px] text-slate-500 font-medium uppercase tracking-wider transition-colors">
+            <a href="#" className="hover:text-slate-700 dark:hover:text-slate-300 transition-colors">Privacy Policy</a>
+            <span>&bull;</span>
+            <a href="#" className="hover:text-slate-700 dark:hover:text-slate-300 transition-colors">Terms of Service</a>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

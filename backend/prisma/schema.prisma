@@ -6,39 +6,135 @@ datasource db {
   provider = "postgresql"
 }
 
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  domain      String   @unique
+  created_at  DateTime @default(now())
+
+  users       User[]
+  assets      Asset[]
+  requests    Request[]
+  notifications Notification[]
+
+  @@map("tenants")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  SUPER_ADMIN // Added for cross-tenant management
+}
+
+enum AssetCategory {
+  CLASSROOM
+  PROJECTOR
+  EXTENSION_WIRE
+  IOT_EQUIPMENT
+  LAB_TOOL
+}
+
+enum AssetTier {
+  STANDARD
+  HIGH_VALUE
+  RESTRICTED
+}
+
+enum RequestStatus {
+  PENDING
+  PENDING_DEPT_HEAD
+  APPROVED
+  REJECTED
+  COLLECTED
+  PENDING_RETURN
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
 model User {
   id            String    @id @default(uuid())
+  tenant_id     String
+  university_id String    
   name          String
   email         String    @unique
   password_hash String
+  role          Role      @default(STUDENT)
+  sso_provider  String?
+  sso_id        String?
   created_at    DateTime  @default(now())
-  bookings      Booking[]
+  
+  tenant        Tenant    @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  requests      Request[]
+  notifications Notification[]
 
+  @@unique([tenant_id, university_id])
   @@map("users")
 }
 
-model Room {
-  id        String    @id @default(uuid())
-  name      String
-  building  String
-  capacity  Int
-  features  Json      
-  bookings  Booking[]
+model Asset {
+  id             String        @id @default(uuid())
+  tenant_id      String
+  name           String
+  description    String?       @db.Text
+  category       AssetCategory
+  tier           AssetTier     @default(STANDARD)
+  quantity       Int           @default(1)
+  available      Int           @default(1)
+  image_url      String?
+  
+  specifications Json?         
+  
+  qr_code        String?       
+  status         String        @default("ACTIVE")
+  
+  created_at     DateTime      @default(now())
+  updated_at     DateTime      @updatedAt
 
-  @@map("rooms")
+  tenant         Tenant        @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  requests       Request[]
+
+  @@unique([tenant_id, qr_code])
+  @@map("assets")
 }
 
-model Booking {
-  id         String   @id @default(uuid())
-  room_id    String
-  user_id    String
-  start_time DateTime
-  end_time   DateTime
-  status     String   @default("CONFIRMED")
-  created_at DateTime @default(now())
+model Request {
+  id          String        @id @default(uuid())
+  tenant_id   String
+  user_id     String
+  asset_id    String
+  
+  quantity    Int           @default(1)
+  start_time  DateTime
+  end_time    DateTime
+  purpose          String?       @db.Text
+  return_image_url String?       @db.Text
+  
+  status      RequestStatus @default(PENDING)
+  
+  created_at  DateTime      @default(now())
+  updated_at  DateTime      @updatedAt
 
-  room Room @relation(fields: [room_id], references: [id], onDelete: Cascade)
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  tenant      Tenant        @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  asset       Asset         @relation(fields: [asset_id], references: [id], onDelete: Cascade)
 
-  @@map("bookings")
+  @@map("requests")
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  tenant_id   String
+  user_id     String
+  
+  title       String
+  message     String
+  read        Boolean  @default(false)
+  
+  created_at  DateTime @default(now())
+
+  tenant      Tenant   @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
 }

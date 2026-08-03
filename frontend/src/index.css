@@ -1,22 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@config "../tailwind.config.js";
 
 body {
   @apply bg-slate-50 text-slate-900 antialiased font-sans;
 }
 
+@layer base {
+  :root {
+    --brand-50: 210 38% 95%;
+    --brand-100: 210 33% 88%;
+    --brand-200: 210 31% 80%;
+    --brand-300: 210 27% 70%;
+    --brand-400: 210 24% 60%;
+    --brand-500: 210 22% 49%;
+    --brand-600: 210 28% 40%;
+    --brand-700: 210 34% 30%;
+    --brand-800: 210 39% 23%;
+    --brand-900: 210 61% 16%;
+    --brand-950: 212 65% 9%;
+  }
+
+  .theme-crimson {
+    --brand-50: 352 83% 96%;
+    --brand-100: 352 83% 90%;
+    --brand-200: 352 83% 82%;
+    --brand-300: 352 83% 72%;
+    --brand-400: 352 83% 62%;
+    --brand-500: 352 83% 52%;
+    --brand-600: 352 83% 42%;
+    --brand-700: 352 83% 32%;
+    --brand-800: 352 83% 22%;
+    --brand-900: 352 83% 12%;
+    --brand-950: 352 83% 8%;
+  }
+}
+
 /* Custom Scrollbar for premium feel */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
+  @apply bg-slate-300/50 rounded-full backdrop-blur-sm;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400;
+  @apply bg-brand-400;
+}
+
+/* Utilities */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
 }

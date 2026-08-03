@@ -4,15 +4,16 @@ import { Navbar } from './Navbar';
 import { Loader2 } from 'lucide-react';
 
 interface ProtectedRouteProps {
+  requireStaff?: boolean;
   requireAdmin?: boolean;
 }
 
-export function ProtectedRoute({ requireAdmin = false }: ProtectedRouteProps) {
-  const { token, isAdmin, isInitialized } = useAuth();
+export function ProtectedRoute({ requireStaff = false, requireAdmin = false }: ProtectedRouteProps) {
+  const { token, isStaff, isAdmin, isInitialized } = useAuth();
 
   if (!isInitialized) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-surface-50">
         <Loader2 className="animate-spin text-brand-600" size={32} />
       </div>
     );
@@ -26,10 +27,14 @@ export function ProtectedRoute({ requireAdmin = false }: ProtectedRouteProps) {
     return <Navigate to="/" replace />;
   }
 
+  if (requireStaff && !isStaff && !isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+
   return (
-    <div className="min-h-screen bg-surface-50">
+    <div className="min-h-screen bg-surface-50 md:pb-0 pb-20">
       <Navbar />
-      <main className="container mx-auto max-w-5xl p-4 sm:p-6 md:p-8">
+      <main className="w-full flex-1">
         <Outlet />
       </main>
     </div>
