@@ -10,9 +10,10 @@ const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 
 const LoginSchema = z.object({
-  email: z.string().email("Please enter a valid email address"),
+  email: z.string().email("Please enter a valid email address").optional(),
+  adminId: z.string().optional(),
   password: z.string().min(8, "Password must be at least 8 characters long"),
-  tenantId: z.string().optional(), // Optional for now, will be mandatory later
+  tenantId: z.string().optional(),
   isAdminLogin: z.boolean().optional().default(false),
 });
 
@@ -31,9 +32,51 @@ async function getDefaultTenant() {
 
 router.post('/login', async (req: Request, res: Response): Promise<any> => {
   try {
-    const { email, password, tenantId } = LoginSchema.parse(req.body);
+    const { email, adminId, password, tenantId, isAdminLogin } = LoginSchema.parse(req.body);
 
     const activeTenantId = tenantId || (await getDefaultTenant()).id;
+
+    if (isAdminLogin) {
+      const CONSTANT_ADMIN_ID = process.env.ADMIN_USERNAME || 'ADMIN-001';
+      const CONSTANT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'password123';
+      const CONSTANT_ADMIN_EMAIL = 'admin@global.edu';
+
+      if (adminId !== CONSTANT_ADMIN_ID || password !== CONSTANT_ADMIN_PASSWORD) {
+        return res.status(401).json({ error: 'Access Denied', message: 'Enter a valid ID and password.' });
+      }
+
+      let adminUser = await prisma.user.findFirst({ where: { role: 'SUPER_ADMIN' } });
+      
+      if (!adminUser) {
+        const passwordHash = await bcrypt.hash(CONSTANT_ADMIN_PASSWORD, 10);
+        adminUser = await prisma.user.create({
+          data: {
+            tenant_id: activeTenantId,
+            university_id: CONSTANT_ADMIN_ID,
+            name: 'System Administrator',
+            email: CONSTANT_ADMIN_EMAIL,
+            password_hash: passwordHash,
+            role: 'SUPER_ADMIN',
+          }
+        });
+      }
+
+      const token = createToken(adminUser.id, adminUser.role, adminUser.tenant_id);
+      return res.json({ 
+        message: 'Authentication successful', 
+        token, 
+        userId: adminUser.id, 
+        universityId: adminUser.university_id,
+        tenantId: adminUser.tenant_id,
+        name: adminUser.name, 
+        role: adminUser.role,
+        isStaff: true
+      });
+    }
+
+    if (!email) {
+      return res.status(400).json({ error: 'Invalid input', message: 'Email is required.' });
+    }
 
     const user = await prisma.user.findUnique({ 
       where: { email } 
@@ -47,15 +90,9 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
     if (!isValidPassword) {
       return res.status(401).json({ error: 'Access Denied', message: 'Invalid credentials.' });
     }
-
-    const { isAdminLogin } = req.body;
     
-    if (user.role === 'SUPER_ADMIN' && !isAdminLogin) {
+    if (user.role === 'SUPER_ADMIN') {
       return res.status(403).json({ error: 'Access Denied', message: 'Administrators must use the Admin Login portal.' });
-    }
-
-    if (isAdminLogin && user.role !== 'SUPER_ADMIN') {
-      return res.status(403).json({ error: 'Access Denied', message: 'This portal is restricted to administrators.' });
     }
 
     const token = createToken(user.id, user.role, user.tenant_id);
@@ -72,7 +109,10 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
       isStaff
     });
   } catch (error) {
-    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid credentials', message: 'Enter a valid ID and password.' });
+    if (error instanceof z.ZodError) {
+      const errorMessages = error.issues.map(issue => issue.message).join('. ');
+      return res.status(400).json({ error: 'Invalid credentials', message: errorMessages || 'Enter a valid ID and password.' });
+    }
     console.error('Login failed:', error);
     return res.status(500).json({ error: 'Login failed', message: error instanceof Error ? error.message : 'Unable to sign in right now.' });
   }
@@ -88,7 +128,7 @@ const RegisterSchema = z.object({
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
     .regex(/[0-9]/, "Password must contain at least one number")
     .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character"),
-  role: z.enum(['STUDENT', 'STAFF', 'SUPER_ADMIN']).default('STUDENT'),
+  role: z.enum(['STUDENT', 'STAFF']).default('STUDENT'),
   tenantId: z.string().optional(),
 });
 
@@ -139,7 +179,10 @@ router.post('/register', async (req: Request, res: Response): Promise<any> => {
       isStaff
     });
   } catch (error) {
-    if (error instanceof z.ZodError) return res.status(400).json({ error: 'Invalid data', message: 'Please check your input data.' });
+    if (error instanceof z.ZodError) {
+      const errorMessages = error.issues.map(issue => issue.message).join('. ');
+      return res.status(400).json({ error: 'Invalid data', message: errorMessages || 'Please check your input data.' });
+    }
     console.error('Registration failed:', error);
     return res.status(500).json({ error: 'Registration failed', message: 'Unable to sign up right now.' });
   }
