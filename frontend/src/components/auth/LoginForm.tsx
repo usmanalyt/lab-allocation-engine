@@ -7,7 +7,7 @@ import api from '../../utils/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function LoginForm() {
-  const [universityId, setUniversityId] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -21,7 +21,7 @@ export function LoginForm() {
     setError('');
     setLoading(true);
     try {
-      const res = await api.post('/api/auth/login', { universityId, password, isAdminLogin: false });
+      const res = await api.post('/api/auth/login', { email, password, isAdminLogin: false });
       login(res.data.token, res.data.userId, res.data.universityId, res.data.role, res.data.isStaff, false);
       
       if (res.data.role === 'SUPER_ADMIN') {
@@ -80,19 +80,19 @@ export function LoginForm() {
       <form onSubmit={handleLogin} className="space-y-5">
         <div className="relative">
           <input
-            type="text"
-            id="universityId"
+            type="email"
+            id="email"
             required
-            value={universityId}
-            onChange={e => setUniversityId(e.target.value)}
+            value={email}
+            onChange={e => setEmail(e.target.value)}
             placeholder=" "
             className="block px-4 pb-2.5 pt-5 w-full text-sm text-slate-900 dark:text-white bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 rounded-xl appearance-none focus:outline-none focus:ring-0 focus:border-orange-500 peer transition-colors"
           />
           <label 
-            htmlFor="universityId" 
+            htmlFor="email" 
             className="absolute text-sm text-slate-500 dark:text-slate-400 duration-300 transform -translate-y-3.5 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3.5 peer-focus:text-orange-500 dark:peer-focus:text-orange-400 transition-colors"
           >
-            University ID
+            Email Address
           </label>
         </div>
 

@@ -10,7 +10,7 @@ const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET;
 
 const LoginSchema = z.object({
-  universityId: z.string().min(3),
+  email: z.string().email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters long"),
   tenantId: z.string().optional(), // Optional for now, will be mandatory later
   isAdminLogin: z.boolean().optional().default(false),
@@ -31,20 +31,15 @@ async function getDefaultTenant() {
 
 router.post('/login', async (req: Request, res: Response): Promise<any> => {
   try {
-    const { universityId, password, tenantId } = LoginSchema.parse(req.body);
+    const { email, password, tenantId } = LoginSchema.parse(req.body);
 
     const activeTenantId = tenantId || (await getDefaultTenant()).id;
 
     const user = await prisma.user.findUnique({ 
-      where: { 
-        tenant_id_university_id: {
-          tenant_id: activeTenantId,
-          university_id: universityId
-        }
-      } 
+      where: { email } 
     });
     
-    if (!user) {
+    if (!user || user.tenant_id !== activeTenantId) {
       return res.status(401).json({ error: 'Access Denied', message: 'Invalid credentials.' });
     }
 
