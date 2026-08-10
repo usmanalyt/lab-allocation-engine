@@ -88,3 +88,12 @@ The backend is fortified with several security best practices:
 ## 📜 License
 
 This project is licensed under the ISC License.
+
+<img width="1365" height="624" alt="Screenshot 2026-08-10 173129" src="https://github.com/user-attachments/assets/2cc40b9d-8886-4e08-9b2b-58c3ea44706e" />
+
+<img width="1365" height="634" alt="Screenshot 2026-08-10 173254" src="https://github.com/user-attachments/assets/9393e2a0-c361-4830-861a-b4a329c1e7f2" />
+
+<img width="1365" height="633" alt="Screenshot 2026-08-10 173529" src="https://github.com/user-attachments/assets/159f08b9-9629-48dc-a174-8e81fc809c63" />
+
+<img width="1365" height="617" alt="Screenshot 2026-08-10 173747" src="https://github.com/user-attachments/assets/64552b33-6d10-4fa8-9658-ed45fe559d23" />
+
