@@ -1,11 +1,45 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import express from 'express';
+import { spawnSync } from 'node:child_process';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { assertAdminCredentialsConfigured } from '../src/lib/config';
 
 let server: Server;
 let baseUrl: string;
+
+test('startup requires both admin credentials', () => {
+  assert.throws(
+    () => assertAdminCredentialsConfigured({ ADMIN_USERNAME: 'configured-admin' }),
+    /ADMIN_USERNAME and ADMIN_PASSWORD must be configured before starting the server/,
+  );
+  assert.throws(
+    () => assertAdminCredentialsConfigured({ ADMIN_PASSWORD: 'configured-password' }),
+    /ADMIN_USERNAME and ADMIN_PASSWORD must be configured before starting the server/,
+  );
+  assert.doesNotThrow(() => assertAdminCredentialsConfigured({
+    ADMIN_USERNAME: 'configured-admin',
+    ADMIN_PASSWORD: 'configured-password',
+  }));
+});
+
+test('server exits before loading database modules when admin credentials are missing', () => {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/server.ts'], {
+    cwd: process.cwd(),
+    env: {
+      ...process.env,
+      DATABASE_URL: 'postgresql://test:test@127.0.0.1:5432/test',
+      ADMIN_USERNAME: '',
+      ADMIN_PASSWORD: '',
+    },
+    encoding: 'utf8',
+    timeout: 5000,
+  });
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /ADMIN_USERNAME and ADMIN_PASSWORD must be configured before starting the server/);
+});
 
 before(async () => {
   process.env.DATABASE_URL = 'postgresql://test:test@127.0.0.1:5432/test';

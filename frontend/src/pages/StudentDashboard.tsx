@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import api from '../utils/api';
-import { Server, Loader2, Projector, Cpu, Wrench, Plug, Box, Plus } from 'lucide-react';
+import { Server, Loader2, Projector, Cpu, Wrench, Plug, Box, Plus, Sparkles, ImageIcon, CheckCircle } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Input } from '../components/ui/Input';
