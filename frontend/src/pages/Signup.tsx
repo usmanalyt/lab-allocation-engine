@@ -11,7 +11,6 @@ export function Signup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'STUDENT' | 'STAFF'>('STUDENT');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -22,7 +21,7 @@ export function Signup() {
     setError('');
     setLoading(true);
     try {
-      const res = await api.post('/api/auth/register', { universityId, name, email, password, role });
+      const res = await api.post('/api/auth/register', { universityId, name, email, password });
       login(res.data.token, res.data.userId, res.data.universityId, res.data.role, res.data.isStaff, false);
       navigate('/');
     } catch (err: any) {
@@ -86,23 +85,6 @@ export function Signup() {
         </AnimatePresence>
 
         <form onSubmit={handleSignup} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4 mb-2">
-            <button 
-              type="button" 
-              onClick={() => setRole('STUDENT')}
-              className={`p-2 border rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${role === 'STUDENT' ? 'bg-orange-500/10 border-orange-500/50 text-orange-600 dark:text-orange-400' : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10'}`}
-            >
-              Student
-            </button>
-            <button 
-              type="button"
-              onClick={() => setRole('STAFF')}
-              className={`p-2 border rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${role === 'STAFF' ? 'bg-orange-500/10 border-orange-500/50 text-orange-600 dark:text-orange-400' : 'bg-slate-100 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10'}`}
-            >
-              Staff
-            </button>
-          </div>
-
           <div className="relative">
             <input
               type="text"
