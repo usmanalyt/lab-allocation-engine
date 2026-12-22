@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "npx prisma generate && tsc",
+    "test": "tsx --test test/*.test.ts",
     "start": "node dist/server.js"
   },
   "keywords": [],
@@ -48,5 +49,9 @@
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
+  },
+  "overrides": {
+    "effect": "3.22.1",
+    "mysql2": "3.27.0"
   }
 }

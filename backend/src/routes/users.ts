@@ -1,14 +1,14 @@
 import express from 'express';
 import { prisma } from '../lib/prisma';
-import { requireAuth } from '../middleware/auth';
+import { AuthRequest, requireAuth } from '../middleware/auth';
 
 const router = express.Router();
 
 // Get all users for the tenant
-router.get('/', requireAuth, async (req: any, res) => {
+router.get('/', requireAuth, async (req: AuthRequest, res) => {
   try {
     const users = await prisma.user.findMany({
-      where: { tenant_id: req.user.tenant_id },
+      where: { tenant_id: req.user!.tenantId },
       select: {
         id: true,
         name: true,
@@ -27,12 +27,14 @@ router.get('/', requireAuth, async (req: any, res) => {
 });
 
 // Update user role
-router.put('/:id/role', requireAuth, async (req: any, res) => {
-  if (req.user.role !== 'STAFF' && req.user.role !== 'SUPER_ADMIN') {
+router.put('/:id/role', requireAuth, async (req: AuthRequest, res) => {
+  if (req.user?.role !== 'STAFF' && req.user?.role !== 'SUPER_ADMIN') {
     return res.status(403).json({ error: "Only admins can change roles" });
   }
 
-  const { id } = req.params;
+  const id = req.params.id;
+  if (typeof id !== 'string') return res.status(400).json({ error: 'Invalid user ID' });
+
   const { role } = req.body;
 
   if (!['STUDENT', 'STAFF'].includes(role)) {
@@ -43,7 +45,7 @@ router.put('/:id/role', requireAuth, async (req: any, res) => {
     const updatedUser = await prisma.user.update({
       where: { 
         id,
-        tenant_id: req.user.tenant_id // Security check
+        tenant_id: req.user!.tenantId
       },
       data: { role },
       select: {

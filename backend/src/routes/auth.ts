@@ -34,25 +34,28 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
   try {
     const { email, adminId, password, tenantId, isAdminLogin } = LoginSchema.parse(req.body);
 
-    const activeTenantId = tenantId || (await getDefaultTenant()).id;
-
     if (isAdminLogin) {
-      const CONSTANT_ADMIN_ID = process.env.ADMIN_USERNAME || 'ADMIN-001';
-      const CONSTANT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'password123';
+      const configuredAdminId = process.env.ADMIN_USERNAME;
+      const configuredAdminPassword = process.env.ADMIN_PASSWORD;
       const CONSTANT_ADMIN_EMAIL = 'admin@global.edu';
 
-      if (adminId !== CONSTANT_ADMIN_ID || password !== CONSTANT_ADMIN_PASSWORD) {
+      if (!configuredAdminId || !configuredAdminPassword) {
+        return res.status(503).json({ error: 'Admin login is not configured.' });
+      }
+
+      if (adminId !== configuredAdminId || password !== configuredAdminPassword) {
         return res.status(401).json({ error: 'Access Denied', message: 'Enter a valid ID and password.' });
       }
 
+      const activeTenantId = tenantId || (await getDefaultTenant()).id;
       let adminUser = await prisma.user.findFirst({ where: { role: 'SUPER_ADMIN' } });
       
       if (!adminUser) {
-        const passwordHash = await bcrypt.hash(CONSTANT_ADMIN_PASSWORD, 10);
+        const passwordHash = await bcrypt.hash(configuredAdminPassword, 10);
         adminUser = await prisma.user.create({
           data: {
             tenant_id: activeTenantId,
-            university_id: CONSTANT_ADMIN_ID,
+            university_id: configuredAdminId,
             name: 'System Administrator',
             email: CONSTANT_ADMIN_EMAIL,
             password_hash: passwordHash,
@@ -74,6 +77,7 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
       });
     }
 
+    const activeTenantId = tenantId || (await getDefaultTenant()).id;
     if (!email) {
       return res.status(400).json({ error: 'Invalid input', message: 'Email is required.' });
     }
@@ -128,7 +132,7 @@ const RegisterSchema = z.object({
     .regex(/[a-z]/, "Password must contain at least one lowercase letter")
     .regex(/[0-9]/, "Password must contain at least one number")
     .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character"),
-  role: z.enum(['STUDENT', 'STAFF']).default('STUDENT'),
+  role: z.literal('STUDENT').default('STUDENT'),
   tenantId: z.string().optional(),
 });
 
@@ -161,7 +165,7 @@ router.post('/register', async (req: Request, res: Response): Promise<any> => {
         name,
         email,
         password_hash: passwordHash,
-        role: role as Role,
+        role,
       }
     });
 

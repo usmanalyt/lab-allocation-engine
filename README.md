@@ -76,6 +76,17 @@ This project is organized as a monorepo containing both the frontend and backend
    npm run dev
    ```
 
+### Production Deployment
+
+Configure these variables in the backend deployment environment before starting the server:
+
+- `DATABASE_URL` — PostgreSQL connection string.
+- `JWT_SECRET` — long, random signing key for authentication tokens.
+- `ADMIN_USERNAME` and `ADMIN_PASSWORD` — both are required to enable administrator login. The server exits with a clear configuration error if either is missing or blank.
+- `FRONTEND_URL` — deployed frontend origin allowed by the API's CORS policy.
+
+Store values in the deployment platform's secret manager; do not commit production credentials. See `backend/.env.example` for the local configuration template.
+
 ## 🔒 Security Features
 
 The backend is fortified with several security best practices:

@@ -13,7 +13,6 @@ export function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'STUDENT' | 'STAFF'>('STUDENT');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -24,7 +23,7 @@ export function Register() {
     setError('');
     setLoading(true);
     try {
-      const res = await api.post('/api/auth/register', { universityId, name, email, password, role });
+      const res = await api.post('/api/auth/register', { universityId, name, email, password });
       login(res.data.token, res.data.userId, res.data.name, res.data.universityId, res.data.role, res.data.isStaff);
       navigate('/');
     } catch (err: any) {
@@ -66,23 +65,6 @@ export function Register() {
               </motion.div>
             )}
             <form onSubmit={handleRegister} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4 mb-2">
-                 <button 
-                   type="button" 
-                   onClick={() => setRole('STUDENT')}
-                   className={`p-2 border rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${role === 'STUDENT' ? 'bg-brand-50 border-brand-300 text-brand-700' : 'border-slate-200 text-slate-400 hover:bg-slate-50'}`}
-                 >
-                    Student
-                 </button>
-                 <button 
-                   type="button"
-                   onClick={() => setRole('STAFF')}
-                   className={`p-2 border rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${role === 'STAFF' ? 'bg-brand-50 border-brand-300 text-brand-700' : 'border-slate-200 text-slate-400 hover:bg-slate-50'}`}
-                 >
-                    Staff
-                 </button>
-              </div>
-
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Full Name</label>
                 <Input
