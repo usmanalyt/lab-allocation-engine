@@ -1,9 +1,18 @@
 import axios from 'axios';
 
+const getDefaultBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  if (typeof window !== 'undefined' && window.location.hostname) {
+    return `${window.location.protocol}//${window.location.hostname}:4000`;
+  }
+  return 'http://localhost:4000';
+};
+
 const api = axios.create({
-  // If VITE_API_URL is set in production, use it. Otherwise, fall back to localhost.
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000',
-  withCredentials: true,
+  // If VITE_API_URL is set in production, use it. Otherwise, match the current host (works on phones over LAN too).
+  baseURL: getDefaultBaseUrl(),
 });
 
 api.interceptors.request.use((config) => {

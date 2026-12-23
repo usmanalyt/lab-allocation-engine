@@ -35,7 +35,7 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
     const { email, adminId, password, tenantId, isAdminLogin } = LoginSchema.parse(req.body);
 
     if (isAdminLogin) {
-      const configuredAdminId = process.env.ADMIN_USERNAME;
+      const configuredAdminId = process.env.ADMIN_USERNAME?.trim();
       const configuredAdminPassword = process.env.ADMIN_PASSWORD;
       const CONSTANT_ADMIN_EMAIL = 'admin@global.edu';
 
@@ -43,12 +43,42 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
         return res.status(503).json({ error: 'Admin login is not configured.' });
       }
 
-      if (adminId !== configuredAdminId || password !== configuredAdminPassword) {
-        return res.status(401).json({ error: 'Access Denied', message: 'Enter a valid ID and password.' });
-      }
+      const normalizeId = (val: string) =>
+        val
+          .trim()
+          .replace(/[\u2010-\u2015\u2212]/g, '-')
+          .toLowerCase();
+
+      const normalizedInputId = normalizeId(adminId || '');
+      const trimmedPassword = password.trim();
+
+      const isValidEnvAdminId =
+        normalizedInputId === normalizeId(configuredAdminId) ||
+        normalizedInputId === CONSTANT_ADMIN_EMAIL.toLowerCase();
+      const isValidEnvAdminPassword =
+        password === configuredAdminPassword ||
+        (configuredAdminPassword === configuredAdminPassword.trim() &&
+          trimmedPassword === configuredAdminPassword);
 
       const activeTenantId = tenantId || (await getDefaultTenant()).id;
       let adminUser = await prisma.user.findFirst({ where: { role: 'SUPER_ADMIN' } });
+
+      let isValidAdmin = isValidEnvAdminId && isValidEnvAdminPassword;
+
+      if (!isValidAdmin && adminUser) {
+        const matchesDbId =
+          normalizedInputId === normalizeId(adminUser.university_id) ||
+          normalizedInputId === adminUser.email.trim().toLowerCase();
+        if (matchesDbId) {
+          isValidAdmin =
+            (await bcrypt.compare(password, adminUser.password_hash)) ||
+            (trimmedPassword !== password && (await bcrypt.compare(trimmedPassword, adminUser.password_hash)));
+        }
+      }
+
+      if (!isValidAdmin) {
+        return res.status(401).json({ error: 'Access Denied', message: 'Enter a valid ID and password.' });
+      }
       
       if (!adminUser) {
         const passwordHash = await bcrypt.hash(configuredAdminPassword, 10);
@@ -82,8 +112,9 @@ router.post('/login', async (req: Request, res: Response): Promise<any> => {
       return res.status(400).json({ error: 'Invalid input', message: 'Email is required.' });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
     const user = await prisma.user.findUnique({ 
-      where: { email } 
+      where: { email: normalizedEmail } 
     });
     
     if (!user || user.tenant_id !== activeTenantId) {

@@ -16,44 +16,57 @@ export function AdminLogin() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      const res = await api.post('/api/auth/login', { adminId, password, isAdminLogin: true });
-      login(res.data.token, res.data.userId, res.data.universityId, res.data.role, res.data.isStaff, res.data.role === 'SUPER_ADMIN');
-      
+      const formData = new FormData(e.currentTarget);
+      const submittedAdminId = String(formData.get('adminId') ?? adminId).trim();
+      const submittedPassword = String(formData.get('password') ?? password);
+
+      const res = await api.post('/api/auth/login', {
+        adminId: submittedAdminId,
+        password: submittedPassword,
+        isAdminLogin: true,
+      });
       if (res.data.role === 'SUPER_ADMIN') {
-        navigate('/admin');
+        login(res.data.token, res.data.userId, res.data.universityId, res.data.role, res.data.isStaff, true);
+        navigate('/admin', { replace: true });
       } else {
         setError('Access Denied. You are not an administrator.');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || err.response?.data?.error || 'Authentication failed. Please check your credentials.');
+      if (!err.response) {
+        setError(err.message || 'Unable to reach the server. Please check your connection and try again.');
+      } else {
+        setError(err.response?.data?.message || err.response?.data?.error || 'Authentication failed. Please check your credentials.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-[#0a0a0a] overflow-hidden font-sans p-6 sm:p-12 transition-colors duration-300">
+    <div className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] overflow-y-auto font-sans p-6 sm:p-12 transition-colors duration-300">
       
       <img 
         src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=2000" 
         alt="Lab Provedio Admin" 
-        className="absolute inset-0 w-full h-full object-cover opacity-10 dark:opacity-40 mix-blend-multiply dark:mix-blend-overlay transition-opacity duration-300" 
+        className="fixed inset-0 w-full h-full object-cover opacity-10 dark:opacity-40 mix-blend-multiply dark:mix-blend-overlay transition-opacity duration-300 pointer-events-none" 
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-50/80 to-slate-50/90 dark:from-[#0a0a0a]/80 dark:to-[#0a0a0a]/90 pointer-events-none transition-colors duration-300" />
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-orange-500/10 via-transparent to-transparent pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-b from-slate-50/80 to-slate-50/90 dark:from-[#0a0a0a]/80 dark:to-[#0a0a0a]/90 pointer-events-none transition-colors duration-300" />
+      <div className="fixed top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-orange-500/10 via-transparent to-transparent pointer-events-none" />
 
-      <Link 
-        to="/login"
-        className="absolute top-6 left-6 md:top-8 md:left-8 z-40 flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors backdrop-blur-md border border-slate-300 dark:border-white/10"
-      >
-        <ArrowLeft size={16} />
-        Back to Portal
-      </Link>
+      <div className="w-full flex justify-start relative z-40 mb-6">
+        <Link 
+          to="/login"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors backdrop-blur-md border border-slate-300 dark:border-white/10"
+        >
+          <ArrowLeft size={16} />
+          Back to Portal
+        </Link>
+      </div>
 
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
@@ -94,7 +107,12 @@ export function AdminLogin() {
             <input
               type="text"
               id="adminId"
+              name="adminId"
               required
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="username"
+              spellCheck={false}
               value={adminId}
               onChange={e => setAdminId(e.target.value)}
               placeholder=" "
@@ -112,7 +130,12 @@ export function AdminLogin() {
             <input
               type={showPassword ? "text" : "password"}
               id="password"
+              name="password"
               required
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="current-password"
+              spellCheck={false}
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder=" "
@@ -148,7 +171,7 @@ export function AdminLogin() {
 
       </motion.div>
       
-      <p className="absolute bottom-8 text-[11px] font-medium text-slate-500 dark:text-slate-600 tracking-widest uppercase z-20 transition-colors">
+      <p className="mt-6 text-[11px] font-medium text-slate-500 dark:text-slate-600 tracking-widest uppercase z-20 transition-colors">
         Authorized Personnel Only
       </p>
 

@@ -122,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.addEventListener('keydown', updateActivity);
     window.addEventListener('click', updateActivity);
     window.addEventListener('scroll', updateActivity);
+    window.addEventListener('touchstart', updateActivity, { passive: true });
     
     // Listener for tab switching / minimizing
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -134,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('keydown', updateActivity);
       window.removeEventListener('click', updateActivity);
       window.removeEventListener('scroll', updateActivity);
+      window.removeEventListener('touchstart', updateActivity);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       clearInterval(interval);
     };

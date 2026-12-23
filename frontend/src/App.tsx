@@ -12,7 +12,7 @@ import { AdminDashboard } from './pages/AdminDashboard';
 import { Loader2 } from 'lucide-react';
 
 function AppRoutes() {
-  const { token, isInitialized } = useAuth();
+  const { token, isAdmin, isStaff, isInitialized } = useAuth();
 
   if (!isInitialized) {
     return (
@@ -22,11 +22,13 @@ function AppRoutes() {
     );
   }
 
+  const defaultHome = isAdmin ? '/admin' : isStaff ? '/staff' : '/';
+
   return (
     <Routes>
-      <Route path="/login" element={token ? <Navigate to="/" replace /> : <Login />} />
-      <Route path="/admin-login" element={token ? <Navigate to="/" replace /> : <AdminLogin />} />
-      <Route path="/signup" element={token ? <Navigate to="/" replace /> : <Signup />} />
+      <Route path="/login" element={token ? <Navigate to={defaultHome} replace /> : <Login />} />
+      <Route path="/admin-login" element={token ? <Navigate to={defaultHome} replace /> : <AdminLogin />} />
+      <Route path="/signup" element={token ? <Navigate to={defaultHome} replace /> : <Signup />} />
       <Route path="/register" element={<Navigate to="/signup" replace />} />
       
       <Route element={<ProtectedRoute />}>
@@ -42,7 +44,7 @@ function AppRoutes() {
         <Route path="/admin" element={<AdminDashboard />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<Navigate to={defaultHome} replace />} />
     </Routes>
   );
 }

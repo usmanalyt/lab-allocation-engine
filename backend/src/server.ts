@@ -33,6 +33,7 @@ async function startServer() {
   ]);
 
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(hpp());
@@ -49,9 +50,23 @@ async function startServer() {
 
   startCronJobs();
 
+  const configuredOrigins = (process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const LOCAL_NETWORK_ORIGIN =
+    /^https?:\/\/(localhost|127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
+
   app.use(cors({
     origin: (origin, callback) => {
-      if (!origin || origin.startsWith('http://localhost') || origin.endsWith('.vercel.app') || origin === process.env.FRONTEND_URL) {
+      const normalizedOrigin = origin?.replace(/\/+$/, '');
+      if (
+        !normalizedOrigin ||
+        LOCAL_NETWORK_ORIGIN.test(normalizedOrigin) ||
+        normalizedOrigin.endsWith('.vercel.app') ||
+        configuredOrigins.includes(normalizedOrigin)
+      ) {
         callback(null, true);
       } else {
         callback(new Error('Blocked by CORS policy'));
@@ -72,8 +87,8 @@ async function startServer() {
   app.use(notFound);
   app.use(errorHandler);
 
-  const port = process.env.PORT || 4000;
-  const server = app.listen(port, () => {
+  const port = Number(process.env.PORT) || 4000;
+  const server = app.listen(port, '0.0.0.0', () => {
     console.log(`Lab allocation engine online at port ${port}`);
   });
 

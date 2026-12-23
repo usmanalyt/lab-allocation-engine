@@ -23,7 +23,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl transition-colors">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-2 md:gap-3 transition-colors group">
+          <Link to={isAdmin ? '/admin' : isStaff ? '/staff' : '/'} className="flex items-center gap-2 md:gap-3 transition-colors group">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300">
               <BrandLogo className="w-8 h-8" animated={false} />
             </div>

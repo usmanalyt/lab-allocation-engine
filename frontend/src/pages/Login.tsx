@@ -9,24 +9,26 @@ export function Login() {
   const navigate = useNavigate();
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] overflow-hidden font-sans p-6 sm:p-12 transition-colors duration-300">
+    <div className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between bg-slate-50 dark:bg-[#0a0a0a] overflow-y-auto font-sans p-6 sm:p-12 transition-colors duration-300">
       
       <img 
         src="/login-bg.png" 
         alt="Lab Provedio Platform" 
-        className="absolute inset-0 w-full h-full object-cover opacity-20 dark:opacity-80 mix-blend-multiply dark:mix-blend-normal transition-opacity duration-300" 
+        className="fixed inset-0 w-full h-full object-cover opacity-20 dark:opacity-80 mix-blend-multiply dark:mix-blend-normal transition-opacity duration-300 pointer-events-none" 
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-50/40 to-slate-50 dark:from-[#0a0a0a]/40 dark:to-[#0a0a0a] pointer-events-none transition-colors duration-300" />
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-orange-500/10 via-transparent to-transparent pointer-events-none" />
+      <div className="fixed inset-0 bg-gradient-to-b from-slate-50/40 to-slate-50 dark:from-[#0a0a0a]/40 dark:to-[#0a0a0a] pointer-events-none transition-colors duration-300" />
+      <div className="fixed top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-orange-500/10 via-transparent to-transparent pointer-events-none" />
 
-      <button
-        type="button"
-        onClick={() => navigate('/admin-login')}
-        className="absolute top-6 right-6 md:top-8 md:right-8 z-40 flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors backdrop-blur-md border border-slate-300 dark:border-white/10 group"
-      >
-        <BrandLogo className="w-4 h-4" animated={false} />
-        Admin Portal
-      </button>
+      <div className="w-full flex justify-end relative z-40 mb-4">
+        <button
+          type="button"
+          onClick={() => navigate('/admin-login')}
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-white/10 transition-colors backdrop-blur-md border border-slate-300 dark:border-white/10 group"
+        >
+          <BrandLogo className="w-4 h-4" animated={false} />
+          Admin Portal
+        </button>
+      </div>
 
       <div className="w-full flex-1 flex items-center justify-center relative z-10 min-h-[480px]">
         {showSplash ? (
